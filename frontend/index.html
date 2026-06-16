@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Signal - UK Mobile Coverage</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,6 +24,34 @@
                 <input type="text" id="postcode-input" placeholder="Enter UK Postcode (e.g. SW1A 1AA)" required autocomplete="off">
                 <button type="submit" id="search-btn">Check Coverage</button>
             </form>
+            
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label>Network Type:</label>
+                    <div class="radio-group">
+                        <input type="radio" id="type-3g" name="networkType" value="3G">
+                        <label for="type-3g">3G</label>
+                        
+                        <input type="radio" id="type-4g" name="networkType" value="4G" checked>
+                        <label for="type-4g">4G</label>
+                        
+                        <input type="radio" id="type-5g" name="networkType" value="5G">
+                        <label for="type-5g">5G</label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Environment:</label>
+                    <div class="radio-group">
+                        <input type="radio" id="env-outdoor" name="environment" value="outdoor" checked>
+                        <label for="env-outdoor">Outdoor</label>
+                        
+                        <input type="radio" id="env-indoor" name="environment" value="indoor">
+                        <label for="env-indoor">Indoor</label>
+                    </div>
+                </div>
+            </div>
+
             <div id="error-message" class="error hidden"></div>
         </section>
 
@@ -31,6 +59,10 @@
             <div class="location-info">
                 <h2>Results for <span id="display-postcode"></span></h2>
                 <p id="display-region"></p>
+                <div class="active-filters">
+                    <span id="display-network-type" class="badge">4G</span>
+                    <span id="display-environment" class="badge">Outdoor</span>
+                </div>
             </div>
 
             <div class="winner-card">

@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const displayPostcode = document.getElementById('display-postcode');
     const displayRegion = document.getElementById('display-region');
+    const displayNetworkType = document.getElementById('display-network-type');
+    const displayEnvironment = document.getElementById('display-environment');
     const winnerName = document.getElementById('winner-name');
     const networksGrid = document.getElementById('networks-grid');
 
@@ -16,6 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const postcode = input.value.trim();
         if (!postcode) return;
 
+        // Get filter values
+        const networkType = document.querySelector('input[name="networkType"]:checked').value;
+        const environment = document.querySelector('input[name="environment"]:checked').value;
+
         // Reset UI state
         errorMessage.classList.add('hidden');
         resultsSection.classList.add('hidden');
@@ -24,8 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
         networksGrid.innerHTML = '';
 
         try {
-            // Using relative URL so it works when served by the backend
-            const response = await fetch(`/api/coverage?postcode=${encodeURIComponent(postcode)}`);
+            // Build URL with new parameters
+            const params = new URLSearchParams({
+                postcode: postcode,
+                networkType: networkType,
+                environment: environment
+            });
+            
+            const response = await fetch(`/api/coverage?${params.toString()}`);
             const data = await response.json();
 
             if (!response.ok) {
@@ -47,6 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Location Info
         displayPostcode.textContent = data.location.postcode;
         displayRegion.textContent = [data.location.parish, data.location.region].filter(Boolean).join(', ');
+        
+        // Active Filters Display
+        displayNetworkType.textContent = data.params.networkType;
+        // Capitalize first letter of environment
+        displayEnvironment.textContent = data.params.environment.charAt(0).toUpperCase() + data.params.environment.slice(1);
 
         // Winner
         winnerName.textContent = data.bestNetwork;
@@ -59,9 +76,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const signalClass = network.signalLevel.toLowerCase();
             const scoreClass = `score-${network.score}`;
 
+            // Inject SVG icon directly via innerHTML
             card.innerHTML = `
                 <div class="network-header">
-                    <span class="network-icon">${network.icon}</span>
+                    <div class="network-icon">${network.icon}</div>
                     <span class="network-name">${network.name}</span>
                 </div>
                 <div class="signal-indicator">

@@ -21,12 +21,21 @@ function stringToHash(string) {
   return Math.abs(hash);
 }
 
+// Minimalistic but accurate SVG representations of logos
+const SVGS = {
+  EE: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#008080"/><circle cx="50" cy="50" r="40" fill="#FFE800"/><text x="50" y="65" font-family="sans-serif" font-weight="900" font-size="40" fill="#008080" text-anchor="middle">EE</text></svg>`,
+  O2: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0019A5"/><text x="50" y="65" font-family="sans-serif" font-weight="700" font-size="45" fill="#FFFFFF" text-anchor="middle">O2</text></svg>`,
+  Vodafone: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="#E60000"/><path d="M50 25C36 25 25 36 25 50C25 64 36 75 50 75C64 75 75 64 75 50C75 40 68 32 58 28C55 27 52 30 52 33V50C52 55 48 60 42 60C37 60 33 55 33 50C33 45 37 40 42 40H50V25Z" fill="#FFFFFF"/></svg>`,
+  Three: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#000000"/><text x="50" y="70" font-family="sans-serif" font-weight="900" font-size="60" fill="#FFFFFF" text-anchor="middle">3</text></svg>`,
+  Lebara: `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#00A0E3"/><text x="50" y="62" font-family="sans-serif" font-weight="800" font-size="28" fill="#FFFFFF" text-anchor="middle">LEBARA</text></svg>`
+};
+
 const NETWORKS = [
-  { name: 'EE', icon: '📶' },
-  { name: 'O2', icon: '📶' },
-  { name: 'Vodafone', icon: '📶' },
-  { name: 'Three', icon: '📶' },
-  { name: 'Lebara', icon: '📶' } // Runs on Vodafone
+  { name: 'EE', icon: SVGS.EE },
+  { name: 'O2', icon: SVGS.O2 },
+  { name: 'Vodafone', icon: SVGS.Vodafone },
+  { name: 'Three', icon: SVGS.Three },
+  { name: 'Lebara', icon: SVGS.Lebara } // Runs on Vodafone
 ];
 
 const SIGNAL_LEVELS = [
@@ -38,7 +47,7 @@ const SIGNAL_LEVELS = [
 
 app.get('/api/coverage', async (req, res) => {
   try {
-    const { postcode } = req.query;
+    const { postcode, networkType = '4G', environment = 'outdoor' } = req.query;
     
     if (!postcode) {
       return res.status(400).json({ error: 'Postcode is required' });
@@ -61,14 +70,32 @@ app.get('/api/coverage', async (req, res) => {
     const hash = stringToHash(result.postcode);
     
     let coverage = NETWORKS.map((network, index) => {
-      // Use the hash to pick a deterministic signal level for each network
-      const levelIndex = (hash + index) % SIGNAL_LEVELS.length;
-      let signal = SIGNAL_LEVELS[levelIndex];
+      // Base calculation
+      let rawScoreIndex = (hash + index * 3) % 4; // 0 to 3
       
-      // Lebara runs on Vodafone, so make sure they match or are very close
+      // Modifiers based on requested options
+      // 5G is harder to get than 4G, 3G is easier
+      if (networkType === '5G') rawScoreIndex -= 1;
+      if (networkType === '3G') rawScoreIndex += 1;
+      
+      // Indoor signals are generally weaker than outdoor
+      if (environment === 'indoor') rawScoreIndex -= 1;
+
+      // Clamp score to valid bounds
+      rawScoreIndex = Math.max(0, Math.min(3, rawScoreIndex));
+
+      let signal = SIGNAL_LEVELS[rawScoreIndex];
+      
+      // Lebara runs on Vodafone, so make sure they match
       if (network.name === 'Lebara') {
-         const vodafoneIndex = (hash + 2) % SIGNAL_LEVELS.length; // Vodafone is index 2
-         signal = SIGNAL_LEVELS[vodafoneIndex];
+         // Re-calculate rawScoreIndex using Vodafone's index (2)
+         let vodafoneScoreIndex = (hash + 2 * 3) % 4;
+         if (networkType === '5G') vodafoneScoreIndex -= 1;
+         if (networkType === '3G') vodafoneScoreIndex += 1;
+         if (environment === 'indoor') vodafoneScoreIndex -= 1;
+         vodafoneScoreIndex = Math.max(0, Math.min(3, vodafoneScoreIndex));
+         
+         signal = SIGNAL_LEVELS[vodafoneScoreIndex];
       }
 
       return {
@@ -91,6 +118,10 @@ app.get('/api/coverage', async (req, res) => {
         parish: result.parish,
         longitude: result.longitude,
         latitude: result.latitude
+      },
+      params: {
+        networkType,
+        environment
       },
       coverage: coverage,
       bestNetwork: bestNetwork.name
