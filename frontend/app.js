@@ -12,6 +12,64 @@ document.addEventListener('DOMContentLoaded', () => {
     const winnerName = document.getElementById('winner-name');
     const networksGrid = document.getElementById('networks-grid');
 
+    // Diagnostics Elements
+    const diagBtn = document.getElementById('diagnostics-btn');
+    const diagResults = document.getElementById('diagnostics-results');
+    const diagIsp = document.getElementById('diag-isp');
+    const diagIp = document.getElementById('diag-ip');
+    const diagSpeed = document.getElementById('diag-speed');
+
+    diagBtn.addEventListener('click', async () => {
+        diagBtn.disabled = true;
+        diagBtn.textContent = 'Running Diagnostics...';
+        diagResults.classList.remove('hidden');
+        
+        diagIsp.textContent = 'Checking ISP...';
+        diagIp.textContent = '';
+        diagSpeed.textContent = '...';
+
+        try {
+            // 1. Fetch ISP Data
+            const ipResponse = await fetch('https://ipapi.co/json/');
+            const ipData = await ipResponse.json();
+            
+            if (ipData.org) {
+                diagIsp.textContent = ipData.org;
+                diagIp.textContent = `IP: ${ipData.ip} (${ipData.city})`;
+            } else {
+                diagIsp.textContent = 'Unknown ISP';
+            }
+
+            // 2. Run Speed Test
+            diagSpeed.textContent = 'Testing...';
+            
+            // Generate a cache-busting URL
+            const speedTestUrl = `/api/speedtest?t=${new Date().getTime()}`;
+            
+            const startTime = performance.now();
+            const speedResponse = await fetch(speedTestUrl);
+            const blob = await speedResponse.blob();
+            const endTime = performance.now();
+            
+            // Calculate speed
+            const durationInSeconds = (endTime - startTime) / 1000;
+            // Blob size is in bytes. Convert to bits (* 8) and then Megabits (/ 1,000,000)
+            const loadedBits = blob.size * 8;
+            const bps = loadedBits / durationInSeconds;
+            const mbps = bps / 1000000;
+            
+            diagSpeed.textContent = mbps.toFixed(1);
+
+        } catch (error) {
+            console.error('Diagnostics Error:', error);
+            diagIsp.textContent = 'Error';
+            diagSpeed.textContent = 'Error';
+        } finally {
+            diagBtn.disabled = false;
+            diagBtn.textContent = 'Run Speed & ISP Test';
+        }
+    });
+
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         

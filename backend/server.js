@@ -133,6 +133,21 @@ app.get('/api/coverage', async (req, res) => {
   }
 });
 
+app.get('/api/speedtest', (req, res) => {
+  // Generate a 5MB payload of random string data
+  // 5 * 1024 * 1024 bytes
+  const payloadSize = 5 * 1024 * 1024;
+  const buffer = Buffer.alloc(payloadSize, '0');
+  
+  // Set headers so the browser doesn't cache it
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.setHeader('Content-Type', 'application/octet-stream');
+  
+  res.send(buffer);
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

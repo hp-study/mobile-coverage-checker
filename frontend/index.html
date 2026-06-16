@@ -55,6 +55,24 @@
             <div id="error-message" class="error hidden"></div>
         </section>
 
+        <section class="diagnostics-section">
+            <button id="diagnostics-btn" class="secondary-btn">Run Speed & ISP Test</button>
+            <div id="diagnostics-results" class="diagnostics-results hidden">
+                <div class="diag-card">
+                    <h4>Your ISP / Network</h4>
+                    <div id="diag-isp" class="diag-value">Checking...</div>
+                    <div id="diag-ip" class="diag-subtext"></div>
+                </div>
+                <div class="diag-card">
+                    <h4>Download Speed</h4>
+                    <div class="speed-container">
+                        <span id="diag-speed" class="diag-value speed-value">--</span>
+                        <span class="speed-unit">Mbps</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section id="results-section" class="results-section hidden">
             <div class="location-info">
                 <h2>Results for <span id="display-postcode"></span></h2>
