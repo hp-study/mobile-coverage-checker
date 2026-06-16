@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal - UK Mobile Coverage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>Signal</h1>
+            <p>Find the best mobile network for your location.</p>
+        </header>
+
+        <section class="search-section">
+            <form id="search-form">
+                <input type="text" id="postcode-input" placeholder="Enter UK Postcode (e.g. SW1A 1AA)" required autocomplete="off">
+                <button type="submit" id="search-btn">Check Coverage</button>
+            </form>
+            <div id="error-message" class="error hidden"></div>
+        </section>
+
+        <section id="results-section" class="results-section hidden">
+            <div class="location-info">
+                <h2>Results for <span id="display-postcode"></span></h2>
+                <p id="display-region"></p>
+            </div>
+
+            <div class="winner-card">
+                <h3>Best Network</h3>
+                <div class="winner-name" id="winner-name">EE</div>
+            </div>
+
+            <div class="networks-grid" id="networks-grid">
+                <!-- Network cards will be injected here via JS -->
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
